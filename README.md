@@ -25,7 +25,7 @@
 - **Zero Public Ports:** No HTTP/HTTPS or database port is bound to `0.0.0.0` or `::`. Only `<org>-gtw-npm` optionally binds admin `:81` to `ADMIN_BIND_IP` (`127.0.0.1`).
 - **Pre-Created External Networks:** `EDGE_GATEWAY_NETWORK`, `CDV_INTERNAL_NETWORK` (`--internal`), and `DTZ_NETWORK` are declared `external: true` and must be pre-created manually by the operator with required `--subnet` and ICC policies.
 - **L4 + L7 Boundary Encapsulation:** `<org>-gtw-cfd` never touches `DTZ_NETWORK`, and data engines (`pgs`, `mdb`, `mng`, `vlk`, `rcl`) never touch `DTZ_NETWORK` directly—only `<org>-gtw-npm` and `<org>-cdv-amb` bridge into `DTZ_NETWORK`.
-- **1:1 `.env.example` Parity:** Every `${VAR}` interpolated in `docker-compose.yml` exists in its respective `.env.example`, using `:${VAR:-latest}` placeholders in Compose and pinned production tags in `.env.example`.
+- **1:1 `.env.example` Parity:** Every `${VAR}` interpolated in `docker-compose.yml` exists in its respective `.env.example`, with both Compose placeholders (`:${VAR:-latest}`) and `.env.example` defaulting to `latest` (overridable per environment) so the repository stays current without version-only updates.
 
 ---
 

@@ -37,10 +37,10 @@ flowchart TB
     DTZ["DTZ_NETWORK (External, Pre-Created)"]
     AMB["<org>-cdv-amb (Nginx L4 Stream)<br/>:5432 | :3306 | :27017 | :6379"]
     INT["CDV_INTERNAL_NETWORK (--internal, No WAN)"]
-    PGS["<org>-cdv-pgs (PostgreSQL 16 :5432)"]
-    MDB["<org>-cdv-mdb (MariaDB 11.4 :3306)"]
-    MNG["<org>-cdv-mng (MongoDB 8.0 RS rs0 :27017)<br/>+ <org>-cdv-mng-ini"]
-    VLK["<org>-cdv-vlk (Valkey 8 :6379)"]
+    PGS["<org>-cdv-pgs (PostgreSQL :5432)"]
+    MDB["<org>-cdv-mdb (MariaDB :3306)"]
+    MNG["<org>-cdv-mng (MongoDB RS rs0 :27017)<br/>+ <org>-cdv-mng-ini"]
+    VLK["<org>-cdv-vlk (Valkey :6379)"]
     RCL["<org>-cdv-rcl (Rclone VFS Full Cache)"]
 
     DTZ -->|"L4 TCP Stream"| AMB
@@ -56,15 +56,15 @@ flowchart TB
 
 ## 3. Component Inventory (`<ORG_NAME>-cdv-<subcomponent>`)
 
-| Container | Image (Pinned in `.env.example`) | Role | Exposed Port (on `DTZ_NETWORK` via `amb`) |
+| Container | Default Image (`.env.example`, overridable) | Role | Exposed Port (on `DTZ_NETWORK` via `amb`) |
 |---|---|---|---|
-| `<org>-cdv-amb` | `nginx:alpine` | L4 TCP `stream {}` Gatekeeper + `/nginx-health` | `:5432`, `:3306`, `:27017`, `:6379` |
-| `<org>-cdv-pgs` | `postgres:16-alpine` | Relational database (PostgreSQL) | `:5432` |
-| `<org>-cdv-mdb` | `mariadb:11.4` | Relational database (MariaDB) | `:3306` |
-| `<org>-cdv-mng` | `mongo:8.0` | Document database with Replica Set (`rs0`) + `keyFile` | `:27017` |
-| `<org>-cdv-mng-ini` | `mongo:8.0` | One-shot `rs.initiate()` initializer | — |
-| `<org>-cdv-vlk` | `valkey/valkey:8-alpine` | In-memory cache & transactional locks | `:6379` |
-| `<org>-cdv-rcl` | `rclone/rclone:1.76.1` | FUSE `--vfs-cache-mode full` storage layer | Host `:rshared` mount |
+| `<org>-cdv-amb` | `nginx:latest` | L4 TCP `stream {}` Gatekeeper + `/nginx-health` | `:5432`, `:3306`, `:27017`, `:6379` |
+| `<org>-cdv-pgs` | `postgres:latest` | Relational database (PostgreSQL) | `:5432` |
+| `<org>-cdv-mdb` | `mariadb:latest` | Relational database (MariaDB) | `:3306` |
+| `<org>-cdv-mng` | `mongo:latest` | Document database with Replica Set (`rs0`) + `keyFile` | `:27017` |
+| `<org>-cdv-mng-ini` | `mongo:latest` | One-shot `rs.initiate()` initializer | — |
+| `<org>-cdv-vlk` | `valkey/valkey:latest` | In-memory cache & transactional locks | `:6379` |
+| `<org>-cdv-rcl` | `rclone/rclone:latest` | FUSE `--vfs-cache-mode full` storage layer | Host `:rshared` mount |
 
 ---
 

@@ -10,7 +10,7 @@ Core infrastructure repository for the **Vecture** architecture (**Isora Cloud G
 2. **Pre-Created External Networks:** `EDGE_GATEWAY_NETWORK`, `CDV_INTERNAL_NETWORK` (`--internal`), and `DTZ_NETWORK` are declared `external: true` and must never be auto-created by Compose. Only `gtw-npm` and `cdv-amb` bridge into `DTZ_NETWORK`.
 3. **Vecture / ICG Naming Standard:** Follow `${ORG_NAME}-gtw-<subcomponent>` (`cfd`, `npm`) and `${ORG_NAME}-cdv-<subcomponent>` (`amb`, `pgs`, `mdb`, `mng`, `mng-ini`, `vlk`, `rcl`).
 4. **1:1 `.env.example` Parity & No Blind `env_file:`:** Every `${VAR}` referenced in `docker-compose.yml` must exist in its `.env.example`. Never attach `env_file: .env` to containers.
-5. **Image Tag Policy:** `docker-compose.yml` uses `:${VAR:-latest}` placeholders; `.env.example` pins exact supported production tags.
+5. **Image Tag Policy:** Both `docker-compose.yml` (`:${VAR:-latest}`) and `.env.example` (`*_IMAGE_TAG=latest`) default to `latest` so the repository stays current without version-bump commits; operators may override any tag in `.env` as needed.
 6. **Secret & FUSE Hygiene:** Never pass passwords in CLI flags (`REDISCLI_AUTH` only), never commit `.env`, `rclone/`, `*.key`, or `volumes/`, and preserve lazy FUSE cleanup (`fusermount3 -uz` / `umount -l`) in `cdv-rcl`.
 7. **Language Rule:** All code, configs, `.env.example`, `.gitignore`, and documentation must be written strictly in English.
 

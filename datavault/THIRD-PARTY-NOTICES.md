@@ -9,12 +9,12 @@
 
 | Image / Project | Role | Upstream License | Managed Commercial Deployment Flag |
 |---|---|---|---|
-| `postgres` (`postgres:16-alpine`) | Relational database (`cdv-pgs`) | `PostgreSQL License` | Standard permissive |
-| `mariadb` (`mariadb:11.4`) | Relational database (`cdv-mdb`) | `GPL-2.0` | Review if redistributed |
-| `mongo` (`mongo:8.0`) | Document database (`cdv-mng`, `cdv-mng-ini`) | `SSPL v1` | `[LEGAL-REVIEW-REQUIRED]` |
-| `valkey/valkey` (`valkey/valkey:8-alpine`) | In-memory cache & locks (`cdv-vlk`) | `BSD-3-Clause` | Standard permissive |
-| `rclone/rclone` (`rclone/rclone:1.76.1`) | FUSE VFS storage layer (`cdv-rcl`) | `MIT` | Standard permissive |
-| `nginx` (`nginx:alpine`) | L4 Stream Ambassador (`cdv-amb`) | `2-Clause BSD` | Standard permissive |
+| `postgres` (`postgres:latest`) | Relational database (`cdv-pgs`) | `PostgreSQL License` | Standard permissive |
+| `mariadb` (`mariadb:latest`) | Relational database (`cdv-mdb`) | `GPL-2.0` | Review if redistributed |
+| `mongo` (`mongo:latest`) | Document database (`cdv-mng`, `cdv-mng-ini`) | `SSPL v1` | `[LEGAL-REVIEW-REQUIRED]` |
+| `valkey/valkey` (`valkey/valkey:latest`) | In-memory cache & locks (`cdv-vlk`) | `BSD-3-Clause` | Standard permissive |
+| `rclone/rclone` (`rclone/rclone:latest`) | FUSE VFS storage layer (`cdv-rcl`) | `MIT` | Standard permissive |
+| `nginx` (`nginx:latest`) | L4 Stream Ambassador (`cdv-amb`) | `2-Clause BSD` | Standard permissive |
 
 ---
 

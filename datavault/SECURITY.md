@@ -12,7 +12,7 @@
 
 | Version | Supported | Notes |
 |---|---|---|
-| `1.0.x` | :white_check_mark: | Current production baseline (`PostgreSQL 16`, `MariaDB 11.4`, `MongoDB 8.0`, `Valkey 8`, `Rclone 1.76.1`) |
+| `1.0.x` | :white_check_mark: | Current production baseline (defaults to `:latest` tags; overridable per environment in `.env`) |
 
 ---
 

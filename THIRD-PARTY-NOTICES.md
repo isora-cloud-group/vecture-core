@@ -9,14 +9,14 @@
 
 | Image / Project | Role | Upstream License | Managed Commercial Deployment Flag |
 |---|---|---|---|
-| `cloudflare/cloudflared` (`2025.2.1`) | Zero Trust Tunnel (`edge-gateway`) | `Apache-2.0` | Standard permissive |
-| `jc21/nginx-proxy-manager` (`2.12.3`) | Reverse Proxy & TLS (`edge-gateway`) | `MIT` | Standard permissive |
-| `nginx` (`alpine`) | L4 Stream Ambassador (`datavault`) | `2-Clause BSD` | Standard permissive |
-| `postgres` (`16-alpine`) | Relational database (`datavault`) | `PostgreSQL License` | Standard permissive |
-| `mariadb` (`11.4`) | Relational database (`datavault`) | `GPL-2.0` | Review if redistributed |
-| `mongo` (`8.0`) | Document database (`datavault`) | `SSPL v1` | `[LEGAL-REVIEW-REQUIRED]` |
-| `valkey/valkey` (`8-alpine`) | In-memory cache & locks (`datavault`) | `BSD-3-Clause` | Standard permissive |
-| `rclone/rclone` (`1.76.1`) | FUSE VFS storage layer (`datavault`) | `MIT` | Standard permissive |
+| `cloudflare/cloudflared` (`latest`) | Zero Trust Tunnel (`edge-gateway`) | `Apache-2.0` | Standard permissive |
+| `jc21/nginx-proxy-manager` (`latest`) | Reverse Proxy & TLS (`edge-gateway`) | `MIT` | Standard permissive |
+| `nginx` (`latest`) | L4 Stream Ambassador (`datavault`) | `2-Clause BSD` | Standard permissive |
+| `postgres` (`latest`) | Relational database (`datavault`) | `PostgreSQL License` | Standard permissive |
+| `mariadb` (`latest`) | Relational database (`datavault`) | `GPL-2.0` | Review if redistributed |
+| `mongo` (`latest`) | Document database (`datavault`) | `SSPL v1` | `[LEGAL-REVIEW-REQUIRED]` |
+| `valkey/valkey` (`latest`) | In-memory cache & locks (`datavault`) | `BSD-3-Clause` | Standard permissive |
+| `rclone/rclone` (`latest`) | FUSE VFS storage layer (`datavault`) | `MIT` | Standard permissive |
 
 ---
 
