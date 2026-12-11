@@ -1,8 +1,8 @@
 # User Manual & Step-by-Step Deployment — `vecture-core`
-### Vecture Edge Gateway Bridge (`EGB`) & Core Data Vault (`CDV`) (`v1.0.1`)
+### Vecture Edge Gateway Bridge (`EGB`) & Core Data Vault (`CDV`) (`v1.0.2`)
 
 - **Component:** `vecture-core` (`EGB` + `CDV`)
-- **Version:** `1.0.1`
+- **Version:** `1.0.2`
 - **License:** `Apache-2.0`
 - **Author & Architect:** Sandra Gabriela Puerto Torres (SGPT) / Isora Cloud Group
 - **AI Engineering:** Google Antigravity AI

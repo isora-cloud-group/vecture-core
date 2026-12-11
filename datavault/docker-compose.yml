@@ -3,7 +3,7 @@
 # Repository: cdv-datavault
 # ============================================================================
 # Component ......... cdv-datavault (CDV)
-# Revision .......... 1.0.1
+# Revision .......... 1.0.2
 # License ........... Apache-2.0 (Isora Cloud Group)
 # ----------------------------------------------------------------------------
 # ARCHITECTURAL CONTRACT
@@ -76,7 +76,7 @@ services:
       POSTGRES_USER: ${CDV_PGS_USER:-nextcloud_user}
       POSTGRES_PASSWORD: ${CDV_PGS_PASSWORD:?CDV_PGS_PASSWORD must be set in .env}
     volumes:
-      - ./volumes/${ORG_NAME:?ORG_NAME must be set in .env}-cdv-pgs:/var/lib/postgresql/data
+      - ./volumes/${ORG_NAME:?ORG_NAME must be set in .env}-cdv-pgs:/var/lib/postgresql
     networks:
       - cdv-internal
     security_opt:

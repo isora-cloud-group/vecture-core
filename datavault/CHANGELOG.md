@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.0.2] - 2026-12-11
+
+### Fixed
+- **PostgreSQL 18+ (`postgres:latest`) Volume Mount:** Changed `cdv-pgs` volume mount from `/var/lib/postgresql/data` to `/var/lib/postgresql` so PostgreSQL 18+ (`pg_ctlcluster` versioned layout) and 16/17 overrides both initialize cleanly without mount-boundary errors.
+
+---
+
 ## [1.0.1] - 2026-12-11
 
 ### Changed
