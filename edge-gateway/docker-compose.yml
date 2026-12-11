@@ -15,8 +15,10 @@
 #   - Networks (pre-created manually via Docker CLI, external: true):
 #       * EDGE_GATEWAY_NETWORK : Narrow edge bus between cfd and npm
 #       * DTZ_NETWORK          : Organization Domain Trust Zone
-#   - Zero Public Ports: Admin UI (:81) bound strictly to ADMIN_BIND_IP.
+#   - Zero Host Ports: Admin UI (:81) exposed strictly on EDGE_GATEWAY_NETWORK (via Cloudflare/SSH).
 # ============================================================================
+
+name: vecture-${ORG_NAME:-acme}-gtw
 
 x-defaults: &defaults
   restart: unless-stopped
@@ -45,8 +47,6 @@ services:
       TZ: ${TZ:-America/Bogota}
       DISABLE_IPV6: "true"
       DISABLE_IP_RANGES: "true"
-    ports:
-      - "${ADMIN_BIND_IP:-127.0.0.1}:${NPM_ADMIN_PORT:-81}:81"
     volumes:
       - ./volumes/${ORG_NAME:?ORG_NAME must be set in .env}-gtw-npm/data:/data
       - ./volumes/${ORG_NAME:?ORG_NAME must be set in .env}-gtw-npm/letsencrypt:/etc/letsencrypt

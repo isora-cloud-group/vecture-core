@@ -22,6 +22,8 @@
 #   - Zero Public Ports: zero 0.0.0.0 host bindings.
 # ============================================================================
 
+name: vecture-${ORG_NAME:-acme}-cdv
+
 x-defaults: &defaults
   restart: unless-stopped
   logging:
@@ -47,6 +49,7 @@ services:
     container_name: ${ORG_NAME:?ORG_NAME must be set in .env}-cdv-amb
     volumes:
       - ./nginx/nginx.conf.template:/etc/nginx/nginx.conf:ro
+      - ./streams.d:/etc/nginx/streams.d
     networks:
       cdv-internal:
         aliases:
