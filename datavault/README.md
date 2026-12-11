@@ -1,7 +1,7 @@
 <div align="center">
 
 # cdv-datavault · Hardened Core Data Vault (`CDV`)
-### Centralized Persistence, Caching & Rclone VFS Vault with L4 Nginx Ambassador (`v1.0.6`)
+### Centralized Persistence, Caching & Rclone VFS Vault with L4 Nginx Ambassador (`v1.0.7`)
 
 [![Umbrella Organization](https://img.shields.io/badge/Umbrella%20Org-Isora%20Cloud%20Group-0ea5e9?style=for-the-badge&logo=cloud&logoColor=white)](https://isora.com.co)
 [![Architect & Designer](https://img.shields.io/badge/Architect%20%26%20Designer-Sandra%20Gabriela%20Puerto%20Torres%20(SGPT)-f59e0b?style=for-the-badge&logo=shield&logoColor=white)](https://www.linkedin.com/in/sandra-puerto/)
@@ -76,6 +76,8 @@ docker network create --internal --subnet 10.20.2.0/24 acme-cdv-int
 docker network create --subnet 10.10.0.0/24 acme-dtz
 
 # 2. Configure environment (1:1 parity with .env.example)
+# NOTE: Always create ./rclone BEFORE the first `docker compose up -d` so Docker does
+# not auto-create it as root:root, allowing `vecture` CLI to write rclone.conf directly.
 cp .env.example .env && chmod 600 .env
 mkdir -p rclone
 # Populate ORG_NAME, CDV_INTERNAL_NETWORK, DTZ_NETWORK, and all passwords

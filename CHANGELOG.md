@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.0.7] - 2026-12-11
+
+### Documentation
+- **Host & Rclone Directory Notes:** Added the one-time Ubuntu 24.04+/26.04+ AppArmor `fusermount3` host prerequisite note to `README.md` and the `mkdir -p rclone` pre-creation note to `datavault/README.md`.
+
+---
+
 ## [1.0.6] - 2026-12-11
 
 ### Fixed

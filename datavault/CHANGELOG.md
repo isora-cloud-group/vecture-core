@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.0.7] - 2026-12-11
+
+### Documentation
+- **`mkdir -p rclone` Pre-Creation Note:** Added an explicit note in `README.md` to create `./rclone` before the first `docker compose up -d` so Docker does not auto-create it as `root:root`.
+
+---
+
 ## [1.0.6] - 2026-12-11
 
 ### Fixed

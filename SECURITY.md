@@ -3,7 +3,7 @@
 - **Repository:** `vecture-core`
 - **Security Operations:** `security@isora.com.co`
 - **General Contact:** `contact@isora.com.co`
-- **Revision:** `1.0.6`
+- **Revision:** `1.0.7`
 - **Status:** Active
 
 ---

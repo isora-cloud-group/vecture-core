@@ -1,7 +1,7 @@
 <div align="center">
 
 # vecture-core · Vecture Sovereign Infrastructure Core
-### Edge Gateway Bridge (`EGB`) & Core Data Vault (`CDV`) (`v1.0.6`)
+### Edge Gateway Bridge (`EGB`) & Core Data Vault (`CDV`) (`v1.0.7`)
 
 [![Umbrella Organization](https://img.shields.io/badge/Umbrella%20Org-Isora%20Cloud%20Group-0ea5e9?style=for-the-badge&logo=cloud&logoColor=white)](https://isora.com.co)
 [![Architect & Designer](https://img.shields.io/badge/Architect%20%26%20Designer-Sandra%20Gabriela%20Puerto%20Torres%20(SGPT)-f59e0b?style=for-the-badge&logo=shield&logoColor=white)](https://www.linkedin.com/in/sandra-puerto/)
@@ -63,7 +63,11 @@ flowchart TB
 ## 4. Quick Start
 
 > [!IMPORTANT]
-> **Mandatory Precondition:** Pre-create `EDGE_GATEWAY_NETWORK`, `CDV_INTERNAL_NETWORK` (`--internal`), and `DTZ_NETWORK` manually via Docker CLI before deploying.
+> **Mandatory Precondition:** Pre-create `EDGE_GATEWAY_NETWORK`, `CDV_INTERNAL_NETWORK` (`--internal`), `DTZ_NETWORK`, and `UOB_NETWORK` (`global-uob-net`, `enable_icc=false`) before deploying. On a **new Ubuntu 24.04+/26.04+ host**, disable the AppArmor `fusermount3` profile once per server so `cdv-rcl` can mount FUSE at `/mount/data/`:
+> ```bash
+> sudo ln -sf /etc/apparmor.d/fusermount3 /etc/apparmor.d/disable/
+> sudo apparmor_parser -R /etc/apparmor.d/fusermount3
+> ```
 
 ```bash
 # 1. Pre-create networks
