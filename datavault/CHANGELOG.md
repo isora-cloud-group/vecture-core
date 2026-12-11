@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.0.6] - 2026-12-11
+
+### Fixed
+- **`cdv-rcl` Read Access to `0600` `rclone.conf`:** Added `DAC_READ_SEARCH` to `cdv-rcl` `cap_add` so Rclone can read `:ro` host `rclone.conf` owned by the operator (`0600`) under `cap_drop: [ALL]`.
+- **`cdv-rcl` S3 Outbound Network (`UOB_NETWORK`):** Attached `cdv-rcl` exclusively to `uob-network` (`global-uob-net`, `enable_icc=false`) alongside `cdv-internal`, enabling S3/Backblaze B2 connectivity without exposing database engines to WAN.
+
+---
+
 ## [1.0.5] - 2026-12-11
 
 ### Changed

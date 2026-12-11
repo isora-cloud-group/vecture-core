@@ -3,7 +3,7 @@
 # Repository: cdv-datavault
 # ============================================================================
 # Component ......... cdv-datavault (CDV)
-# Revision .......... 1.0.5
+# Revision .......... 1.0.6
 # License ........... Apache-2.0 (Isora Cloud Group)
 # ----------------------------------------------------------------------------
 # ARCHITECTURAL CONTRACT
@@ -38,6 +38,9 @@ networks:
   dtz-network:
     external: true
     name: ${DTZ_NETWORK:?DTZ_NETWORK must be set in .env}
+  uob-network:
+    external: true
+    name: ${UOB_NETWORK:-global-uob-net}
 
 services:
 
@@ -197,6 +200,7 @@ services:
       - ALL
     cap_add:
       - SYS_ADMIN
+      - DAC_READ_SEARCH
     security_opt:
       - apparmor:unconfined
     environment:
@@ -249,6 +253,7 @@ services:
         wait "$$PID"
     networks:
       - cdv-internal
+      - uob-network
     healthcheck:
       test: ["CMD-SHELL", "grep -q 'fuse.rclone' /proc/mounts"]
       interval: 5s

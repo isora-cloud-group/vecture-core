@@ -1,8 +1,8 @@
 # User Manual & Step-by-Step Deployment — `cdv-datavault`
-### Core Data Vault (`CDV`) · PostgreSQL, MongoDB RS, Valkey & Rclone VFS (`v1.0.5`)
+### Core Data Vault (`CDV`) · PostgreSQL, MongoDB RS, Valkey & Rclone VFS (`v1.0.6`)
 
 - **Component:** `cdv-datavault` (`CDV`)
-- **Version:** `1.0.5`
+- **Version:** `1.0.6`
 - **License:** `Apache-2.0`
 - **Author & Architect:** Sandra Gabriela Puerto Torres (SGPT) / Isora Cloud Group
 - **AI Engineering:** Google Antigravity AI
