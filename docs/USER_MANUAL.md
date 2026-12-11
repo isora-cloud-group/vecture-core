@@ -1,8 +1,8 @@
 # User Manual & Step-by-Step Deployment — `vecture-core`
-### Vecture Edge Gateway Bridge (`EGB`) & Core Data Vault (`CDV`) (`v1.0.3`)
+### Vecture Edge Gateway Bridge (`EGB`) & Core Data Vault (`CDV`) (`v1.0.4`)
 
 - **Component:** `vecture-core` (`EGB` + `CDV`)
-- **Version:** `1.0.3`
+- **Version:** `1.0.4`
 - **License:** `Apache-2.0`
 - **Author & Architect:** Sandra Gabriela Puerto Torres (SGPT) / Isora Cloud Group
 - **AI Engineering:** Google Antigravity AI
@@ -99,5 +99,6 @@ Expected states:
 |---|---|---|
 | `network ... declared as external, but could not be found` | Pre-created network missing | Run `docker network create` for `EDGE_GATEWAY_NETWORK`, `CDV_INTERNAL_NETWORK`, and `DTZ_NETWORK` |
 | `gtw-cfd` stays `Created` / waiting | `gtw-npm` healthcheck still starting or failed | Check `docker logs <org>-gtw-npm` |
+| `cdv-rcl` fails with `fusermount3: mount failed: Permission denied` | Ubuntu 24.04+/26.04+ host AppArmor `fusermount3` profile blocks `/mount/data/` | Run `sudo ln -sf /etc/apparmor.d/fusermount3 /etc/apparmor.d/disable/ && sudo apparmor_parser -R /etc/apparmor.d/fusermount3` on the host |
 | `cdv-rcl` fails with `Socket not connected` | Stale FUSE mountpoint after ungraceful stop | Restart `<org>-cdv-rcl`; entrypoint runs `fusermount3 -uz` / `umount -l` automatically |
 | APM on `DTZ_NETWORK` cannot reach `cdv-pgs` | Engines are intentionally isolated on `CDV_INTERNAL_NETWORK` | Connect via `<org>-cdv-amb` on `DTZ_NETWORK` |

@@ -1,8 +1,8 @@
 # User Manual & Step-by-Step Deployment — `cdv-datavault`
-### Core Data Vault (`CDV`) · PostgreSQL, MongoDB RS, Valkey & Rclone VFS (`v1.0.3`)
+### Core Data Vault (`CDV`) · PostgreSQL, MongoDB RS, Valkey & Rclone VFS (`v1.0.4`)
 
 - **Component:** `cdv-datavault` (`CDV`)
-- **Version:** `1.0.3`
+- **Version:** `1.0.4`
 - **License:** `Apache-2.0`
 - **Author & Architect:** Sandra Gabriela Puerto Torres (SGPT) / Isora Cloud Group
 - **AI Engineering:** Google Antigravity AI
@@ -91,6 +91,11 @@ All APM clients on `DTZ_NETWORK` connect exclusively to `<ORG_NAME>-cdv-amb`:
 - **Cache headroom:** Reserve at least **1.5x** of `RCLONE_VFS_CACHE_MAX_SIZE` in free disk space (e.g., `>= 30G` free for `20G` cache) to absorb parallel upload bursts.
 - **Lazy unmount recovery:** On startup and `SIGTERM`/`SIGINT` (`stop_grace_period: 60s`), `<org>-cdv-rcl` runs `fusermount3 -uz /mount/data || umount -l /mount/data` to clear stale `ENOTCONN` FUSE mounts automatically.
 - **Consumer mounting:** Point APM containers to the parent directory `RCLONE_MOUNT_DIR` (`:rslave`) rather than `/mount/data` directly.
+- **Ubuntu 24.04+ / 26.04+ AppArmor host prerequisite:** If the host enforces `/etc/apparmor.d/fusermount3`, the kernel transitions `/usr/bin/fusermount3` to that host profile even inside `apparmor:unconfined` containers and blocks `/mount/data/` (`failed mntpnt match`). Disable the host `fusermount3` profile once per host:
+  ```bash
+  sudo ln -sf /etc/apparmor.d/fusermount3 /etc/apparmor.d/disable/
+  sudo apparmor_parser -R /etc/apparmor.d/fusermount3
+  ```
 
 ---
 
@@ -99,6 +104,7 @@ All APM clients on `DTZ_NETWORK` connect exclusively to `<ORG_NAME>-cdv-amb`:
 | Symptom | Probable Cause | Solution |
 |---|---|---|
 | `cdv-mng-ini` fails to connect | `cdv-mng` still starting or wrong `CDV_MNG_ROOT_PASSWORD` | Check `docker logs <org>-cdv-mng` and verify `CDV_MNG_ROOT_PASSWORD` |
+| `fusermount3: mount failed: Permission denied` | Ubuntu 24.04+/26.04+ host AppArmor `fusermount3` profile blocks `/mount/data/` | Disable the host profile (`sudo ln -sf /etc/apparmor.d/fusermount3 /etc/apparmor.d/disable/ && sudo apparmor_parser -R /etc/apparmor.d/fusermount3`) and restart `<org>-cdv-rcl` |
 | `failed to mount FUSE fs: Socket not connected` | Stale FUSE mountpoint after `SIGKILL` | Restart `<org>-cdv-rcl`; entrypoint automatically runs `umount -l` before mounting |
 | Client on `DTZ_NETWORK` cannot resolve `cdv-pgs` | Engines are intentionally isolated on `CDV_INTERNAL_NETWORK` | Point clients to `<ORG_NAME>-cdv-amb` instead of internal engine names |
 | MongoDB transaction fails with `Transaction numbers are only allowed on a replica set` | Client connected without `rs0` or `cdv-mng-ini` did not complete | Verify `<org>-cdv-mng-ini` exited `0` and include `replicaSet=rs0` in the URI |

@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.0.4] - 2026-12-11
+
+### Documentation
+- **Ubuntu AppArmor `fusermount3` Host Prerequisite:** Documented in `README.md` and `docs/USER_MANUAL.md` how to disable `/etc/apparmor.d/fusermount3` on Ubuntu 24.04+/26.04+ hosts when AppArmor blocks `cdv-rcl` FUSE mounts at `/mount/data/`.
+
+---
+
 ## [1.0.3] - 2026-12-11
 
 ### Fixed

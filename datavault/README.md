@@ -1,7 +1,7 @@
 <div align="center">
 
 # cdv-datavault · Hardened Core Data Vault (`CDV`)
-### Centralized Persistence, Caching & Rclone VFS Vault with L4 Nginx Ambassador (`v1.0.3`)
+### Centralized Persistence, Caching & Rclone VFS Vault with L4 Nginx Ambassador (`v1.0.4`)
 
 [![Umbrella Organization](https://img.shields.io/badge/Umbrella%20Org-Isora%20Cloud%20Group-0ea5e9?style=for-the-badge&logo=cloud&logoColor=white)](https://isora.com.co)
 [![Architect & Designer](https://img.shields.io/badge/Architect%20%26%20Designer-Sandra%20Gabriela%20Puerto%20Torres%20(SGPT)-f59e0b?style=for-the-badge&logo=shield&logoColor=white)](https://www.linkedin.com/in/sandra-puerto/)
@@ -68,7 +68,7 @@ flowchart TB
 ## 4. Quick Start
 
 > [!IMPORTANT]
-> **Mandatory Precondition:** Both `CDV_INTERNAL_NETWORK` and `DTZ_NETWORK` are `external: true` and must be created manually before running `docker compose up -d`.
+> **Mandatory Precondition:** Both `CDV_INTERNAL_NETWORK` and `DTZ_NETWORK` are `external: true` and must be created manually before running `docker compose up -d`. On Ubuntu 24.04+/26.04+ hosts with the `fusermount3` AppArmor profile active, disable `/etc/apparmor.d/fusermount3` once per host so `cdv-rcl` can mount FUSE inside `/mount/data/` (see [docs/USER_MANUAL.md](docs/USER_MANUAL.md)).
 
 ```bash
 # 1. Pre-create isolated internal network and DTZ network
