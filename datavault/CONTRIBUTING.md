@@ -20,7 +20,7 @@ All pull requests must preserve the invariants defined in `CLAUDE.md`:
 1. Fork the repository and create a feature branch (`feat/<short-description>` or `fix/<short-description>`).
 2. Validate Compose configuration against `.env.example`:
    ```bash
-   CDV_PGS_PASSWORD=x CDV_MDB_PASSWORD=x CDV_MDB_ROOT_PASSWORD=x CDV_MNG_ROOT_PASSWORD=x CDV_VLK_PASSWORD=x \
+   CDV_PGS_PASSWORD=x CDV_MNG_ROOT_PASSWORD=x CDV_VLK_PASSWORD=x \
      docker compose --env-file .env.example config --quiet
    ```
 3. Update `README.md`, `docs/USER_MANUAL.md`, and `CHANGELOG.md` as needed.

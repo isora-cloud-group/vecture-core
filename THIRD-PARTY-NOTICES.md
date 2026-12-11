@@ -13,7 +13,6 @@
 | `jc21/nginx-proxy-manager` (`latest`) | Reverse Proxy & TLS (`edge-gateway`) | `MIT` | Standard permissive |
 | `nginx` (`latest`) | L4 Stream Ambassador (`datavault`) | `2-Clause BSD` | Standard permissive |
 | `postgres` (`latest`) | Relational database (`datavault`) | `PostgreSQL License` | Standard permissive |
-| `mariadb` (`latest`) | Relational database (`datavault`) | `GPL-2.0` | Review if redistributed |
 | `mongo` (`latest`) | Document database (`datavault`) | `SSPL v1` | `[LEGAL-REVIEW-REQUIRED]` |
 | `valkey/valkey` (`latest`) | In-memory cache & locks (`datavault`) | `BSD-3-Clause` | Standard permissive |
 | `rclone/rclone` (`latest`) | FUSE VFS storage layer (`datavault`) | `MIT` | Standard permissive |
@@ -22,4 +21,4 @@
 
 ## Nominative Trademark Notice
 
-Cloudflare, Nginx, Nginx Proxy Manager, PostgreSQL, MariaDB, MongoDB, Valkey, Rclone, and Docker are trademarks or registered trademarks of their respective owners. Their mention in this repository is strictly nominative to identify compatible upstream software.
+Cloudflare, Nginx, Nginx Proxy Manager, PostgreSQL, MongoDB, Valkey, Rclone, and Docker are trademarks or registered trademarks of their respective owners. Their mention in this repository is strictly nominative to identify compatible upstream software.

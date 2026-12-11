@@ -21,7 +21,7 @@ All pull requests must preserve the invariants defined in `CLAUDE.md`:
 2. Validate both Compose stacks against their `.env.example`:
    ```bash
    cd edge-gateway && CLOUDFLARE_TUNNEL_TOKEN=x docker compose --env-file .env.example config --quiet
-   cd ../datavault && CDV_PGS_PASSWORD=x CDV_MDB_PASSWORD=x CDV_MDB_ROOT_PASSWORD=x CDV_MNG_ROOT_PASSWORD=x CDV_VLK_PASSWORD=x \
+   cd ../datavault && CDV_PGS_PASSWORD=x CDV_MNG_ROOT_PASSWORD=x CDV_VLK_PASSWORD=x \
      docker compose --env-file .env.example config --quiet
    ```
 3. Update `README.md`, `docs/USER_MANUAL.md`, and `CHANGELOG.md` as needed.

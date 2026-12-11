@@ -12,7 +12,6 @@
 #   - Components     :
 #       * amb     : Nginx L4 Stream Ambassador (ONLY container on DTZ_NETWORK)
 #       * pgs     : PostgreSQL (relational engine)
-#       * mdb     : MariaDB (relational engine)
 #       * mng     : MongoDB with Replica Set (document engine + keyFile auth)
 #       * vlk     : Valkey (in-memory cache & locks)
 #       * rcl     : Rclone VFS full-cache storage layer
@@ -88,30 +87,6 @@ services:
       timeout: 5s
       retries: 5
       start_period: 15s
-
-  # --- Relational Engine: MariaDB ---
-  cdv-mdb:
-    <<: *defaults
-    image: mariadb:${MDB_IMAGE_TAG:-latest}
-    container_name: ${ORG_NAME:?ORG_NAME must be set in .env}-cdv-mdb
-    environment:
-      TZ: ${TZ:-America/Bogota}
-      MARIADB_ROOT_PASSWORD: ${CDV_MDB_ROOT_PASSWORD:?CDV_MDB_ROOT_PASSWORD must be set in .env}
-      MARIADB_DATABASE: ${CDV_MDB_DATABASE:-app_prod}
-      MARIADB_USER: ${CDV_MDB_USER:-app_user}
-      MARIADB_PASSWORD: ${CDV_MDB_PASSWORD:?CDV_MDB_PASSWORD must be set in .env}
-    volumes:
-      - ./volumes/${ORG_NAME:?ORG_NAME must be set in .env}-cdv-mdb:/var/lib/mysql
-    networks:
-      - cdv-internal
-    security_opt:
-      - no-new-privileges:true
-    healthcheck:
-      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-      start_period: 20s
 
   # --- Document Engine: MongoDB (Replica Set + KeyFile Auth) ---
   cdv-mng:

@@ -24,7 +24,7 @@
 ### Core Architectural Principles
 - **Zero Public Ports:** No HTTP/HTTPS or database port is bound to `0.0.0.0` or `::`. Only `<org>-gtw-npm` optionally binds admin `:81` to `ADMIN_BIND_IP` (`127.0.0.1`).
 - **Pre-Created External Networks:** `EDGE_GATEWAY_NETWORK`, `CDV_INTERNAL_NETWORK` (`--internal`), and `DTZ_NETWORK` are declared `external: true` and must be pre-created manually by the operator with required `--subnet` and ICC policies.
-- **L4 + L7 Boundary Encapsulation:** `<org>-gtw-cfd` never touches `DTZ_NETWORK`, and data engines (`pgs`, `mdb`, `mng`, `vlk`, `rcl`) never touch `DTZ_NETWORK` directly—only `<org>-gtw-npm` and `<org>-cdv-amb` bridge into `DTZ_NETWORK`.
+- **L4 + L7 Boundary Encapsulation:** `<org>-gtw-cfd` never touches `DTZ_NETWORK`, and data engines (`pgs`, `mng`, `vlk`, `rcl`) never touch `DTZ_NETWORK` directly—only `<org>-gtw-npm` and `<org>-cdv-amb` bridge into `DTZ_NETWORK`.
 - **1:1 `.env.example` Parity:** Every `${VAR}` interpolated in `docker-compose.yml` exists in its respective `.env.example`, with both Compose placeholders (`:${VAR:-latest}`) and `.env.example` defaulting to `latest` (overridable per environment) so the repository stays current without version-only updates.
 
 ---
@@ -38,9 +38,9 @@ flowchart TB
     NPM["<org>-gtw-npm (Nginx Proxy Manager)<br/>EDGE_GATEWAY_NETWORK <-> DTZ_NETWORK"]
     DTZ["DTZ_NETWORK (Domain Trust Zone)"]
     APM["APM Ambassadors (e.g. vecture-nextcloud)"]
-    AMB["<org>-cdv-amb (Nginx L4 Stream)<br/>:5432 | :3306 | :27017 | :6379"]
+    AMB["<org>-cdv-amb (Nginx L4 Stream)<br/>:5432 | :27017 | :6379"]
     CDV_INT["CDV_INTERNAL_NETWORK (--internal, No WAN)"]
-    ENG["CDV Engines<br/>pgs | mdb | mng (rs0) | vlk | rcl"]
+    ENG["CDV Engines<br/>pgs | mng (rs0) | vlk | rcl"]
 
     Internet --> CFD --> NPM --> DTZ
     DTZ --> APM
@@ -55,7 +55,7 @@ flowchart TB
 | Module | Role | Key Containers (`<ORG_NAME>-<layer>-<subcomponent>`) | Documentation |
 |---|---|---|---|
 | [`edge-gateway/`](edge-gateway/README.md) | **Edge Gateway Bridge (`EGB`)** | `<org>-gtw-cfd`, `<org>-gtw-npm` | [edge-gateway/README.md](edge-gateway/README.md) |
-| [`datavault/`](datavault/README.md) | **Core Data Vault (`CDV`)** | `<org>-cdv-amb`, `pgs`, `mdb`, `mng`, `mng-ini`, `vlk`, `rcl` | [datavault/README.md](datavault/README.md) |
+| [`datavault/`](datavault/README.md) | **Core Data Vault (`CDV`)** | `<org>-cdv-amb`, `pgs`, `mng`, `mng-ini`, `vlk`, `rcl` | [datavault/README.md](datavault/README.md) |
 | [`docs/USER_MANUAL.md`](docs/USER_MANUAL.md) | Step-by-step operations & troubleshooting | — | [docs/USER_MANUAL.md](docs/USER_MANUAL.md) |
 
 ---

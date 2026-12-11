@@ -78,7 +78,7 @@ docker compose ps
 
 Expected states:
 - `<org>-cdv-mng-ini`: `Exited (0)` (`Replica set initiated.`)
-- `<org>-cdv-amb`, `pgs`, `mdb`, `mng`, `vlk`, `rcl`: `healthy`
+- `<org>-cdv-amb`, `pgs`, `mng`, `vlk`, `rcl`: `healthy`
 
 ---
 

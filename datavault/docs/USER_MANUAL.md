@@ -1,5 +1,5 @@
 # User Manual & Step-by-Step Deployment — `cdv-datavault`
-### Core Data Vault (`CDV`) · PostgreSQL, MariaDB, MongoDB RS, Valkey & Rclone VFS (`v1.0.0`)
+### Core Data Vault (`CDV`) · PostgreSQL, MongoDB RS, Valkey & Rclone VFS (`v1.0.0`)
 
 - **Component:** `cdv-datavault` (`CDV`)
 - **Version:** `1.0.0`
@@ -56,7 +56,7 @@ Generate safe credentials (avoiding `+`, `/`, `=` characters):
 openssl rand -base64 48 | tr -d '+/=\n' | cut -c1-48
 ```
 
-Populate `ORG_NAME`, `CDV_INTERNAL_NETWORK`, `DTZ_NETWORK`, `CDV_PGS_PASSWORD`, `CDV_MDB_PASSWORD`, `CDV_MDB_ROOT_PASSWORD`, `CDV_MNG_ROOT_PASSWORD`, and `CDV_VLK_PASSWORD`.
+Populate `ORG_NAME`, `CDV_INTERNAL_NETWORK`, `DTZ_NETWORK`, `CDV_PGS_PASSWORD`, `CDV_MNG_ROOT_PASSWORD`, and `CDV_VLK_PASSWORD`.
 
 ---
 
@@ -69,7 +69,7 @@ docker compose ps
 
 Expected states:
 - `<org>-cdv-mng-ini`: `Exited (0)` (`Replica set initiated.`)
-- `<org>-cdv-amb`, `...-pgs`, `...-mdb`, `...-mng`, `...-vlk`, `...-rcl`: `healthy`
+- `<org>-cdv-amb`, `...-pgs`, `...-mng`, `...-vlk`, `...-rcl`: `healthy`
 
 ---
 
@@ -78,7 +78,6 @@ Expected states:
 All APM clients on `DTZ_NETWORK` connect exclusively to `<ORG_NAME>-cdv-amb`:
 
 - **PostgreSQL:** `host=<org>-cdv-amb port=5432`
-- **MariaDB:** `host=<org>-cdv-amb port=3306`
 - **Valkey:** `redis://:<password>@<org>-cdv-amb:6379`
 - **MongoDB Replica Set (`rs0`):**
   ```text

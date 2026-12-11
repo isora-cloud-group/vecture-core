@@ -19,12 +19,12 @@
 
 ## 1. Overview
 
-`cdv-datavault` is the **Core Data Vault (CDV)** of the **Vecture** architecture under **Isora Cloud Group (ICG)**, providing an isolated, multi-engine persistence and storage-tiering layer (`PostgreSQL`, `MariaDB`, `MongoDB` with Replica Set, `Valkey`, and `Rclone VFS`) behind a single **L4 Nginx Stream Ambassador** (`<org>-cdv-amb`).
+`cdv-datavault` is the **Core Data Vault (CDV)** of the **Vecture** architecture under **Isora Cloud Group (ICG)**, providing an isolated, multi-engine persistence and storage-tiering layer (`PostgreSQL`, `MongoDB` with Replica Set, `Valkey`, and `Rclone VFS`) behind a single **L4 Nginx Stream Ambassador** (`<org>-cdv-amb`).
 
 ### Core Architectural Principles
 - **Zero Public Ports:** No container binds `0.0.0.0`, `::`, or host ports. All DTZ traffic enters strictly over `DTZ_NETWORK` through `<org>-cdv-amb`.
 - **Pre-Created External Networks:** Both `CDV_INTERNAL_NETWORK` (`--internal`, zero WAN egress) and `DTZ_NETWORK` are declared `external: true` and must be pre-created manually by the operator with required `--subnet` and ICC policies.
-- **L4 Ambassador Gatekeeper:** Only `<org>-cdv-amb` attaches to `DTZ_NETWORK`; all data engines (`pgs`, `mdb`, `mng`, `vlk`, `rcl`) remain strictly isolated inside `CDV_INTERNAL_NETWORK`.
+- **L4 Ambassador Gatekeeper:** Only `<org>-cdv-amb` attaches to `DTZ_NETWORK`; all data engines (`pgs`, `mng`, `vlk`, `rcl`) remain strictly isolated inside `CDV_INTERNAL_NETWORK`.
 - **MongoDB Replica Set Ready:** `<org>-cdv-mng` boots with `--replSet` (`rs0`) and auto-generated `keyFile` (`0400`, `999:999`), initialized automatically by `<org>-cdv-mng-ini` for ACID transactions and oplog/Change Streams.
 - **Rclone VFS Self-Healing:** `<org>-cdv-rcl` mounts `--vfs-cache-mode full` with `:rshared` propagation, `stop_grace_period: 60s`, and automatic lazy FUSE cleanup (`fusermount3 -uz` / `umount -l`).
 
@@ -35,10 +35,9 @@
 ```mermaid
 flowchart TB
     DTZ["DTZ_NETWORK (External, Pre-Created)"]
-    AMB["<org>-cdv-amb (Nginx L4 Stream)<br/>:5432 | :3306 | :27017 | :6379"]
+    AMB["<org>-cdv-amb (Nginx L4 Stream)<br/>:5432 | :27017 | :6379"]
     INT["CDV_INTERNAL_NETWORK (--internal, No WAN)"]
     PGS["<org>-cdv-pgs (PostgreSQL :5432)"]
-    MDB["<org>-cdv-mdb (MariaDB :3306)"]
     MNG["<org>-cdv-mng (MongoDB RS rs0 :27017)<br/>+ <org>-cdv-mng-ini"]
     VLK["<org>-cdv-vlk (Valkey :6379)"]
     RCL["<org>-cdv-rcl (Rclone VFS Full Cache)"]
@@ -46,7 +45,6 @@ flowchart TB
     DTZ -->|"L4 TCP Stream"| AMB
     AMB --- INT
     INT --- PGS
-    INT --- MDB
     INT --- MNG
     INT --- VLK
     INT --- RCL
@@ -58,9 +56,8 @@ flowchart TB
 
 | Container | Default Image (`.env.example`, overridable) | Role | Exposed Port (on `DTZ_NETWORK` via `amb`) |
 |---|---|---|---|
-| `<org>-cdv-amb` | `nginx:latest` | L4 TCP `stream {}` Gatekeeper + `/nginx-health` | `:5432`, `:3306`, `:27017`, `:6379` |
+| `<org>-cdv-amb` | `nginx:latest` | L4 TCP `stream {}` Gatekeeper + `/nginx-health` | `:5432`, `:27017`, `:6379` |
 | `<org>-cdv-pgs` | `postgres:latest` | Relational database (PostgreSQL) | `:5432` |
-| `<org>-cdv-mdb` | `mariadb:latest` | Relational database (MariaDB) | `:3306` |
 | `<org>-cdv-mng` | `mongo:latest` | Document database with Replica Set (`rs0`) + `keyFile` | `:27017` |
 | `<org>-cdv-mng-ini` | `mongo:latest` | One-shot `rs.initiate()` initializer | — |
 | `<org>-cdv-vlk` | `valkey/valkey:latest` | In-memory cache & transactional locks | `:6379` |

@@ -14,10 +14,6 @@ stream {
         default "cdv-pgs:5432";
     }
 
-    map $remote_addr $mdb_upstream {
-        default "cdv-mdb:3306";
-    }
-
     map $remote_addr $mng_upstream {
         default "cdv-mng:27017";
     }
@@ -30,14 +26,6 @@ stream {
     server {
         listen 5432;
         proxy_pass $pgs_upstream;
-        proxy_connect_timeout 5s;
-        proxy_timeout 1h;
-    }
-
-    # MariaDB
-    server {
-        listen 3306;
-        proxy_pass $mdb_upstream;
         proxy_connect_timeout 5s;
         proxy_timeout 1h;
     }
