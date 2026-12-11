@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.0.1] - 2026-12-11
+
+### Changed
+- **Default `:latest` Image Policy:** Updated `datavault/.env.example`, `edge-gateway/.env.example`, and all documentation (`README.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `THIRD-PARTY-NOTICES.md`, `SECURITY.md`) so image tags default to `latest` (overridable per environment in `.env`), keeping the repository current without version-only commits.
+
+### Removed
+- **MariaDB (`cdv-mdb`) from Core Data Vault:** Removed `cdv-mdb`, its `.env.example` variables (`MDB_IMAGE_TAG`, `CDV_MDB_*`), and the `:3306` L4 TCP stream route from `datavault/nginx/nginx.conf.template`.
+
+---
+
 ## [1.0.0] - 2026-12-11
 
 ### Added
