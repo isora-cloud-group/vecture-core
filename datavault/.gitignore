@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+volumes/
+rclone/
+*.key
+*.pem
+*.secret
+*.dump
+*.sql
+*.tar.gz

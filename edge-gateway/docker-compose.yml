@@ -1,0 +1,86 @@
+# ============================================================================
+# EDGE-GATEWAY — Edge Gateway Bridge (EGB)
+# Repository: vecture-core
+# ============================================================================
+# Component ......... edge-gateway (EGB: gtw)
+# Revision .......... 1.0.0
+# License ........... Apache-2.0 (Isora Cloud Group)
+# ----------------------------------------------------------------------------
+# ARCHITECTURAL CONTRACT
+# ----------------------------------------------------------------------------
+#   - Naming Pattern : ${ORG_NAME}-gtw-<subcomponent>
+#   - Components     :
+#       * cfd : Cloudflare Tunnel (attaches ONLY to EDGE_GATEWAY_NETWORK)
+#       * npm : Nginx Proxy Manager (bridges EDGE_GATEWAY_NETWORK <-> DTZ_NETWORK)
+#   - Networks (pre-created manually via Docker CLI, external: true):
+#       * EDGE_GATEWAY_NETWORK : Narrow edge bus between cfd and npm
+#       * DTZ_NETWORK          : Organization Domain Trust Zone
+#   - Zero Public Ports: Admin UI (:81) bound strictly to ADMIN_BIND_IP.
+# ============================================================================
+
+x-defaults: &defaults
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+networks:
+  edge-gateway:
+    external: true
+    name: ${EDGE_GATEWAY_NETWORK:?EDGE_GATEWAY_NETWORK must be set in .env}
+  dtz-network:
+    external: true
+    name: ${DTZ_NETWORK:?DTZ_NETWORK must be set in .env}
+
+services:
+
+  # --- Nginx Proxy Manager (bridges edge-gateway and dtz-network) ---
+  gtw-npm:
+    <<: *defaults
+    image: jc21/nginx-proxy-manager:${NPM_IMAGE_TAG:-latest}
+    container_name: ${ORG_NAME:?ORG_NAME must be set in .env}-gtw-npm
+    environment:
+      TZ: ${TZ:-America/Bogota}
+      DISABLE_IPV6: "true"
+      DISABLE_IP_RANGES: "true"
+    ports:
+      - "${ADMIN_BIND_IP:-127.0.0.1}:${NPM_ADMIN_PORT:-81}:81"
+    volumes:
+      - ./volumes/${ORG_NAME:?ORG_NAME must be set in .env}-gtw-npm/data:/data
+      - ./volumes/${ORG_NAME:?ORG_NAME must be set in .env}-gtw-npm/letsencrypt:/etc/letsencrypt
+    networks:
+      edge-gateway:
+        aliases:
+          - ${ORG_NAME:?ORG_NAME must be set in .env}-gtw-npm
+      dtz-network:
+        aliases:
+          - ${ORG_NAME:?ORG_NAME must be set in .env}-gtw-npm
+    healthcheck:
+      test: ["CMD", "/bin/check-health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  # --- Cloudflare Tunnel (confined strictly to edge-gateway) ---
+  gtw-cfd:
+    <<: *defaults
+    image: cloudflare/cloudflared:${CFD_IMAGE_TAG:-latest}
+    container_name: ${ORG_NAME:?ORG_NAME must be set in .env}-gtw-cfd
+    environment:
+      TZ: ${TZ:-America/Bogota}
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?CLOUDFLARE_TUNNEL_TOKEN must be set in .env}
+    volumes:
+      - ./volumes/${ORG_NAME:?ORG_NAME must be set in .env}-gtw-cfd:/home/nonroot/.cloudflared
+    command: tunnel run --protocol http2
+    networks:
+      - edge-gateway
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    depends_on:
+      gtw-npm:
+        condition: service_healthy

@@ -1,0 +1,79 @@
+worker_processes auto;
+
+events {
+    worker_connections 1024;
+}
+
+# ============================================================================
+# L4 TCP Stream Ambassador (Gatekeeper for Core Data Vault on DTZ_NETWORK)
+# ============================================================================
+stream {
+    resolver 127.0.0.11 valid=30s ipv6=off;
+
+    map $remote_addr $pgs_upstream {
+        default "cdv-pgs:5432";
+    }
+
+    map $remote_addr $mdb_upstream {
+        default "cdv-mdb:3306";
+    }
+
+    map $remote_addr $mng_upstream {
+        default "cdv-mng:27017";
+    }
+
+    map $remote_addr $vlk_upstream {
+        default "cdv-vlk:6379";
+    }
+
+    # PostgreSQL
+    server {
+        listen 5432;
+        proxy_pass $pgs_upstream;
+        proxy_connect_timeout 5s;
+        proxy_timeout 1h;
+    }
+
+    # MariaDB
+    server {
+        listen 3306;
+        proxy_pass $mdb_upstream;
+        proxy_connect_timeout 5s;
+        proxy_timeout 1h;
+    }
+
+    # MongoDB (Replica Set)
+    server {
+        listen 27017;
+        proxy_pass $mng_upstream;
+        proxy_connect_timeout 5s;
+        proxy_timeout 1h;
+    }
+
+    # Valkey
+    server {
+        listen 6379;
+        proxy_pass $vlk_upstream;
+        proxy_connect_timeout 5s;
+        proxy_timeout 1h;
+    }
+}
+
+# ============================================================================
+# Minimal HTTP Health Endpoint (for Docker healthcheck)
+# ============================================================================
+http {
+    server {
+        listen 80;
+        server_name _;
+
+        location = /nginx-health {
+            access_log off;
+            return 200 "ok\n";
+        }
+
+        location / {
+            return 404;
+        }
+    }
+}

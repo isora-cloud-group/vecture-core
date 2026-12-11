@@ -1,0 +1,278 @@
+# ============================================================================
+# CDV-DATAVAULT — Core Data Vault Architecture
+# Repository: cdv-datavault
+# ============================================================================
+# Component ......... cdv-datavault (CDV)
+# Revision .......... 1.0.0
+# License ........... Apache-2.0 (Isora Cloud Group)
+# ----------------------------------------------------------------------------
+# ARCHITECTURAL CONTRACT
+# ----------------------------------------------------------------------------
+#   - Naming Pattern : ${ORG_NAME}-cdv-<subcomponent>
+#   - Components     :
+#       * amb     : Nginx L4 Stream Ambassador (ONLY container on DTZ_NETWORK)
+#       * pgs     : PostgreSQL (relational engine)
+#       * mdb     : MariaDB (relational engine)
+#       * mng     : MongoDB with Replica Set (document engine + keyFile auth)
+#       * vlk     : Valkey (in-memory cache & locks)
+#       * rcl     : Rclone VFS full-cache storage layer
+#   - Networks (pre-created manually via Docker CLI, external: true):
+#       * CDV_INTERNAL_NETWORK : Strictly internal CDV bridge (--internal)
+#       * DTZ_NETWORK          : Domain Trust Zone (ONLY amb attaches)
+#   - Zero Public Ports: zero 0.0.0.0 host bindings.
+# ============================================================================
+
+x-defaults: &defaults
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+networks:
+  cdv-internal:
+    external: true
+    name: ${CDV_INTERNAL_NETWORK:?CDV_INTERNAL_NETWORK must be set in .env}
+  dtz-network:
+    external: true
+    name: ${DTZ_NETWORK:?DTZ_NETWORK must be set in .env}
+
+services:
+
+  # --- L4 Nginx Ambassador (only container attached to DTZ_NETWORK) ---
+  cdv-amb:
+    <<: *defaults
+    image: nginx:${NGINX_IMAGE_TAG:-latest}
+    container_name: ${ORG_NAME:?ORG_NAME must be set in .env}-cdv-amb
+    volumes:
+      - ./nginx/nginx.conf.template:/etc/nginx/nginx.conf:ro
+    networks:
+      cdv-internal:
+        aliases:
+          - cdv-amb
+      dtz-network:
+        aliases:
+          - ${ORG_NAME:?ORG_NAME must be set in .env}-cdv-amb
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/nginx-health >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+  # --- Relational Engine: PostgreSQL ---
+  cdv-pgs:
+    <<: *defaults
+    image: postgres:${PG_IMAGE_TAG:-latest}
+    container_name: ${ORG_NAME:?ORG_NAME must be set in .env}-cdv-pgs
+    environment:
+      TZ: ${TZ:-America/Bogota}
+      POSTGRES_DB: ${CDV_PGS_DATABASE:-nextcloud_prod}
+      POSTGRES_USER: ${CDV_PGS_USER:-nextcloud_user}
+      POSTGRES_PASSWORD: ${CDV_PGS_PASSWORD:?CDV_PGS_PASSWORD must be set in .env}
+    volumes:
+      - ./volumes/${ORG_NAME:?ORG_NAME must be set in .env}-cdv-pgs:/var/lib/postgresql/data
+    networks:
+      - cdv-internal
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  # --- Relational Engine: MariaDB ---
+  cdv-mdb:
+    <<: *defaults
+    image: mariadb:${MDB_IMAGE_TAG:-latest}
+    container_name: ${ORG_NAME:?ORG_NAME must be set in .env}-cdv-mdb
+    environment:
+      TZ: ${TZ:-America/Bogota}
+      MARIADB_ROOT_PASSWORD: ${CDV_MDB_ROOT_PASSWORD:?CDV_MDB_ROOT_PASSWORD must be set in .env}
+      MARIADB_DATABASE: ${CDV_MDB_DATABASE:-app_prod}
+      MARIADB_USER: ${CDV_MDB_USER:-app_user}
+      MARIADB_PASSWORD: ${CDV_MDB_PASSWORD:?CDV_MDB_PASSWORD must be set in .env}
+    volumes:
+      - ./volumes/${ORG_NAME:?ORG_NAME must be set in .env}-cdv-mdb:/var/lib/mysql
+    networks:
+      - cdv-internal
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  # --- Document Engine: MongoDB (Replica Set + KeyFile Auth) ---
+  cdv-mng:
+    <<: *defaults
+    image: mongo:${MNG_IMAGE_TAG:-latest}
+    container_name: ${ORG_NAME:?ORG_NAME must be set in .env}-cdv-mng
+    environment:
+      TZ: ${TZ:-America/Bogota}
+      MONGO_INITDB_ROOT_USERNAME: ${CDV_MNG_ROOT_USER:-cdv_admin}
+      MONGO_INITDB_ROOT_PASSWORD: ${CDV_MNG_ROOT_PASSWORD:?CDV_MNG_ROOT_PASSWORD must be set in .env}
+      CDV_MNG_RS_NAME: ${CDV_MNG_RS_NAME:-rs0}
+    entrypoint:
+      - /bin/bash
+      - -c
+      - |
+        set -euo pipefail
+        KEYFILE="/data/configdb/mongo.key"
+        mkdir -p /data/configdb
+        if [ ! -f "$$KEYFILE" ]; then
+          openssl rand -base64 756 > "$$KEYFILE"
+        fi
+        chmod 400 "$$KEYFILE"
+        chown 999:999 "$$KEYFILE" /data/configdb
+        exec docker-entrypoint.sh mongod \
+          --replSet "$${CDV_MNG_RS_NAME:-rs0}" \
+          --keyFile "$$KEYFILE" \
+          --bind_ip_all
+    volumes:
+      - ./volumes/${ORG_NAME:?ORG_NAME must be set in .env}-cdv-mng:/data/db
+      - ./volumes/${ORG_NAME:?ORG_NAME must be set in .env}-cdv-mng-cfg:/data/configdb
+    networks:
+      - cdv-internal
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "-u", "${CDV_MNG_ROOT_USER:-cdv_admin}", "-p", "${CDV_MNG_ROOT_PASSWORD}", "--authenticationDatabase", "admin", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+
+  # --- One-Shot MongoDB Replica Set Initializer ---
+  cdv-mng-ini:
+    <<: *defaults
+    restart: "no"
+    image: mongo:${MNG_IMAGE_TAG:-latest}
+    container_name: ${ORG_NAME:?ORG_NAME must be set in .env}-cdv-mng-ini
+    environment:
+      TZ: ${TZ:-America/Bogota}
+      CDV_MNG_ROOT_USER: ${CDV_MNG_ROOT_USER:-cdv_admin}
+      CDV_MNG_ROOT_PASSWORD: ${CDV_MNG_ROOT_PASSWORD:?CDV_MNG_ROOT_PASSWORD must be set in .env}
+      CDV_MNG_RS_NAME: ${CDV_MNG_RS_NAME:-rs0}
+    entrypoint:
+      - /bin/bash
+      - -c
+      - |
+        set -euo pipefail
+        mongosh --host cdv-mng -u "$${CDV_MNG_ROOT_USER}" -p "$${CDV_MNG_ROOT_PASSWORD}" --authenticationDatabase admin --eval "
+          try {
+            rs.status();
+            print('Replica set already initialized.');
+          } catch (e) {
+            rs.initiate({ _id: '$${CDV_MNG_RS_NAME}', members: [{ _id: 0, host: 'cdv-mng:27017' }] });
+            print('Replica set initiated.');
+          }
+        "
+    networks:
+      - cdv-internal
+    depends_on:
+      cdv-mng:
+        condition: service_healthy
+
+  # --- In-Memory Cache & Locks: Valkey ---
+  cdv-vlk:
+    <<: *defaults
+    image: valkey/valkey:${VALKEY_IMAGE_TAG:-latest}
+    container_name: ${ORG_NAME:?ORG_NAME must be set in .env}-cdv-vlk
+    environment:
+      TZ: ${TZ:-America/Bogota}
+      REDISCLI_AUTH: ${CDV_VLK_PASSWORD:?CDV_VLK_PASSWORD must be set in .env}
+    command: >
+      valkey-server
+      --requirepass ${CDV_VLK_PASSWORD:?CDV_VLK_PASSWORD must be set in .env}
+      --maxmemory ${CDV_VLK_MAXMEMORY:-512mb}
+      --maxmemory-policy allkeys-lru
+    volumes:
+      - ./volumes/${ORG_NAME:?ORG_NAME must be set in .env}-cdv-vlk:/data
+    networks:
+      - cdv-internal
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # --- Storage Tiering Layer: Rclone VFS ---
+  cdv-rcl:
+    <<: *defaults
+    image: rclone/rclone:${RCLONE_IMAGE_TAG:-latest}
+    container_name: ${ORG_NAME:?ORG_NAME must be set in .env}-cdv-rcl
+    stop_grace_period: 60s
+    devices:
+      - /dev/fuse:/dev/fuse
+    cap_drop:
+      - ALL
+    cap_add:
+      - SYS_ADMIN
+    security_opt:
+      - apparmor:unconfined
+    environment:
+      TZ: ${TZ:-America/Bogota}
+      RCLONE_REMOTE_TARGET: ${RCLONE_REMOTE_TARGET:-/remote}
+      RCLONE_VFS_CACHE_MAX_SIZE: ${RCLONE_VFS_CACHE_MAX_SIZE:-20G}
+      RCLONE_VFS_CACHE_MAX_AGE: ${RCLONE_VFS_CACHE_MAX_AGE:-24h}
+      RCLONE_VFS_WRITE_BACK: ${RCLONE_VFS_WRITE_BACK:-5s}
+      RCLONE_VFS_CACHE_POLL_INTERVAL: ${RCLONE_VFS_CACHE_POLL_INTERVAL:-15s}
+      RCLONE_DIR_CACHE_TIME: ${RCLONE_DIR_CACHE_TIME:-30s}
+      RCLONE_UID: ${RCLONE_UID:-33}
+      RCLONE_GID: ${RCLONE_GID:-33}
+    volumes:
+      - ${RCLONE_CONFIG_DIR:-./rclone}:/config/rclone:ro
+      - ${RCLONE_REMOTE_DIR:-./volumes/rcl-remote}:/remote
+      - ${RCLONE_CACHE_DIR:-./volumes/rcl-cache}:/cache
+      - ${RCLONE_MOUNT_DIR:-./volumes/rcl-mount}:/mount:rshared
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        fusermount3 -uz /mount/data 2>/dev/null || umount -l /mount/data 2>/dev/null || true
+        mkdir -p /remote /cache /mount/data
+        cleanup() {
+          echo "[cdv-rcl] Caught signal, flushing and unmounting /mount/data..."
+          if [ -n "$${PID:-}" ]; then
+            kill -TERM "$$PID" 2>/dev/null || true
+            wait "$$PID" 2>/dev/null || true
+          fi
+          fusermount3 -uz /mount/data 2>/dev/null || umount -l /mount/data 2>/dev/null || true
+          exit 0
+        }
+        trap cleanup TERM INT
+        rclone mount "$${RCLONE_REMOTE_TARGET}" /mount/data \
+          --vfs-cache-mode full \
+          --vfs-cache-max-size "$${RCLONE_VFS_CACHE_MAX_SIZE}" \
+          --vfs-cache-max-age "$${RCLONE_VFS_CACHE_MAX_AGE}" \
+          --vfs-write-back "$${RCLONE_VFS_WRITE_BACK}" \
+          --vfs-cache-poll-interval "$${RCLONE_VFS_CACHE_POLL_INTERVAL}" \
+          --dir-cache-time "$${RCLONE_DIR_CACHE_TIME}" \
+          --allow-other \
+          --allow-non-empty \
+          --uid "$${RCLONE_UID}" \
+          --gid "$${RCLONE_GID}" \
+          --umask 007 \
+          --cache-dir /cache \
+          --log-level INFO &
+        PID=$$!
+        wait "$$PID"
+    networks:
+      - cdv-internal
+    healthcheck:
+      test: ["CMD-SHELL", "grep -q 'fuse.rclone' /proc/mounts"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 5s

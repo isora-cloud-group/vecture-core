@@ -1,0 +1,30 @@
+# ============================================================================
+# vecture-core — Git Ignore Rules
+# ============================================================================
+
+# Local environment secrets (preserve .env.example)
+.env
+.env.*
+!.env.example
+
+# Persistent runtime volumes & local configs
+volumes/
+rclone/
+data/
+database/
+files/
+
+# Keys, certificates & secret artifacts
+*.secret
+*.key
+*.pem
+*.crt
+
+# Backups & dumps
+*.dump
+*.sql
+*.tar.gz
+
+# Local audit & scratch reports
+AUDITORIA*.md
+AUDIT*.md
