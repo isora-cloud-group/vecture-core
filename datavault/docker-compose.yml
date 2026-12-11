@@ -3,7 +3,7 @@
 # Repository: cdv-datavault
 # ============================================================================
 # Component ......... cdv-datavault (CDV)
-# Revision .......... 1.0.4
+# Revision .......... 1.0.5
 # License ........... Apache-2.0 (Isora Cloud Group)
 # ----------------------------------------------------------------------------
 # ARCHITECTURAL CONTRACT
@@ -202,6 +202,7 @@ services:
     environment:
       TZ: ${TZ:-America/Bogota}
       RCLONE_REMOTE_TARGET: ${RCLONE_REMOTE_TARGET:-/remote}
+      RCLONE_VFS_CACHE_MODE: ${RCLONE_VFS_CACHE_MODE:-full}
       RCLONE_VFS_CACHE_MAX_SIZE: ${RCLONE_VFS_CACHE_MAX_SIZE:-20G}
       RCLONE_VFS_CACHE_MAX_AGE: ${RCLONE_VFS_CACHE_MAX_AGE:-24h}
       RCLONE_VFS_WRITE_BACK: ${RCLONE_VFS_WRITE_BACK:-5s}
@@ -231,7 +232,7 @@ services:
         }
         trap cleanup TERM INT
         rclone mount "$${RCLONE_REMOTE_TARGET}" /mount/data \
-          --vfs-cache-mode full \
+          --vfs-cache-mode "$${RCLONE_VFS_CACHE_MODE:-full}" \
           --vfs-cache-max-size "$${RCLONE_VFS_CACHE_MAX_SIZE}" \
           --vfs-cache-max-age "$${RCLONE_VFS_CACHE_MAX_AGE}" \
           --vfs-write-back "$${RCLONE_VFS_WRITE_BACK}" \

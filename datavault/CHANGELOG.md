@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.0.5] - 2026-12-11
+
+### Changed
+- **Configurable Rclone VFS Cache Mode:** Parametrized `--vfs-cache-mode` via `RCLONE_VFS_CACHE_MODE` (default `full`) in `docker-compose.yml` and `.env.example` for operator and `vecture-cli` control.
+
+---
+
 ## [1.0.4] - 2026-12-11
 
 ### Documentation

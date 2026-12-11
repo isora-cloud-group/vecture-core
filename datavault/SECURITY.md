@@ -3,7 +3,7 @@
 - **Repository:** `cdv-datavault`
 - **Security Operations:** `security@isora.com.co`
 - **General Contact:** `contact@isora.com.co`
-- **Revision:** `1.0.4`
+- **Revision:** `1.0.5`
 - **Status:** Active
 
 ---
